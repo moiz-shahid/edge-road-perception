@@ -1,0 +1,8 @@
+# Demo-sized experiment on a BDD100K subset, intended for one GPU session.
+# Measured once: 2 h 20 min in total on an RTX 5060 Ti 16 GB with a Ryzen 7 7700 (Ultralytics 8.4.255).
+name: quick
+data: {source: bdd100k, n_train: 10000, n_val: 2000, n_calib: 300}
+train: {imgsz: 640, epochs: 20, teacher_epochs: 20, batch: 16}
+qat: {enabled: true, epochs: 3}
+export: {main_imgsz: 640, sweep_imgsz: [320, 480], sweep_variants: [teacher, base, sokd]}
+eval: {images: 1000, bootstrap: 200}

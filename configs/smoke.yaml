@@ -1,0 +1,9 @@
+# Pipeline check on synthetic scenes: every stage runs once, on CPU (tens of minutes on a laptop).
+# The numbers it prints are meaningless; the point is that nothing crashes on your machine.
+name: smoke
+data: {source: synthetic, n_train: 96, n_val: 48, n_calib: 32}
+train: {imgsz: 320, epochs: 3, teacher_epochs: 3, batch: 8, workers: 0}
+qat: {enabled: true, epochs: 1, from: [base, sokd]}
+export: {main_imgsz: 320, sweep_imgsz: [], sweep_variants: []}
+eval: {images: null, bootstrap: 30}
+bench: {warmup: 5, runs: 20, images: 4, passes: 1}

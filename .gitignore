@@ -1,0 +1,18 @@
+# everything the pipeline produces
+work/
+last_error.txt
+snapshot_*.png
+demo_video*.mp4
+# written into the demo bundle when stages are run on it
+bundle/*/data/
+bundle/*/runs/
+bundle/*/report/
+bundle/*/results/bench.json
+bundle/*/results/codesign.json
+# environments, caches, downloaded weights
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.pt

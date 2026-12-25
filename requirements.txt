@@ -1,0 +1,14 @@
+# Python 3.10 - 3.12 recommended.
+# GPU users: install the CUDA build of PyTorch first (https://pytorch.org/get-started/locally/),
+# then this file. Without that step pip installs whatever torch build is the default for your platform.
+ultralytics>=8.4.224,<8.5      # training, ONNX export, INT8 (ONNX Runtime static quantization); pulls in torch, torchvision, opencv
+onnx>=1.16.0,<2.0.0
+onnxruntime>=1.18.0            # all accuracy / latency measurements run on this
+onnxslim>=0.1.82
+opencv-python>=4.7.0
+numpy
+pyyaml
+psutil
+pillow
+matplotlib
+pytest                         # only for: python -m pytest -q tests

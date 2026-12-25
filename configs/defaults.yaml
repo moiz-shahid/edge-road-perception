@@ -1,0 +1,89 @@
+# Default settings. A preset (smoke.yaml, quick.yaml, full.yaml) overrides only what differs.
+seed: 0
+device: auto               # auto = first CUDA GPU if present, else CPU. Or: cpu, 0, mps
+classes: [car, pedestrian, traffic sign, traffic light]
+
+data:
+  source: bdd100k          # bdd100k | synthetic (synthetic = pipeline check only, never a result)
+  bdd_root: null           # folder that contains images/100k/{train,val} and labels/...  (or use --bdd-root)
+  n_train: 10000           # training images drawn at random (null = all 70k)
+  n_val: 2000              # validation images drawn at random (null = all 10k)
+  n_calib: 300             # INT8 calibration images, taken from the TRAIN subset
+  allow_missing: false     # false = stop if many labelled images are not on disk (half-extracted dataset)
+
+models:
+  student: yolo11n.pt      # the detector we compress
+  teacher: yolo11s.pt      # larger model used for distillation (also a "wider model" candidate in co-design)
+
+train:
+  imgsz: 640
+  epochs: 20               # student runs (base, kd, sokd) - identical settings so they are comparable
+  teacher_epochs: 20
+  batch: 16
+  workers: 4
+  optimizer: AdamW         # fixed explicitly: 'auto' changes behaviour between Ultralytics versions
+  lr0: 0.001
+  cos_lr: true
+  patience: 1000           # no early stopping: every variant trains for the same number of epochs
+  extra: {}                # any other Ultralytics train argument, e.g. {cache: true}
+
+kd:
+  variants: [kd, sokd]     # kd = uniform feature distillation, sokd = small-object-aware (ours); add fgkd for the size-blind ablation
+  weight: 2.0              # lambda: weight of the distillation term next to the detection loss
+  alpha: 8.0               # extra weight on small-object cells (sokd) / on all object cells (fgkd)
+  tau_lo: 16               # objects up to this size (px, sqrt of area, network input scale) get the full boost
+  tau_hi: 64               # objects from this size up get none
+  dilate: 1                # cells of context added around each box
+
+qat:
+  enabled: true
+  from: [base, sokd]       # which FP32 students get a quantization-aware fine-tune
+  epochs: 3
+  lr0: 0.00002
+  kd_for: [sokd]           # keep the (small-object) distillation loss switched on during QAT for these
+
+export:
+  rect: true               # 16:9-aware network input (640 -> 384x640) instead of a padded square
+  main_imgsz: 640          # resolution of the headline comparison
+  sweep_imgsz: [320, 480]  # extra resolutions for the co-design sweep
+  sweep_variants: [teacher, base, sokd]
+  precisions: [fp32, int8]
+  int8_recipe: u8s8_full_qop  # u8s8_full_qop | u8s8_conv | ultralytics   (see soac/quant.py and tools/int8_study.py)
+
+eval:
+  images: 1000             # validation images used per model (null = the whole validation subset)
+  conf: 0.001
+  iou: 0.7
+  threads: 0               # 0 = let ONNX Runtime use all cores (accuracy does not depend on this)
+  bootstrap: 200           # resamples for confidence intervals (0 = off)
+
+bench:
+  warmup: 20
+  runs: 100
+  images: 8
+  passes: 3                # every model is timed in this many separate rounds; the least-disturbed round is kept
+
+codesign:
+  objective: AP_small      # AP_small | sign_light_AP | mAP
+  latency_stat: p95        # p95 | median (end-to-end latency used against the budget)
+
+# Device profiles. On a laptop these are STAND-INS that limit compute; they are not a Raspberry Pi or
+# a Jetson. On a real board keep one profile, set threads to its core count and give an absolute budget
+# (budget: {ms: 100}). See docs/HARDWARE.md.
+profiles:
+  cpu4:
+    label: Quad-core CPU profile (Raspberry Pi 5 class stand-in)
+    provider: cpu
+    threads: 4
+    budget: {relative_to_baseline: 0.60}
+  cpu1:
+    label: Single-core CPU profile (low-power board stand-in)
+    provider: cpu
+    threads: 1
+    budget: {relative_to_baseline: 0.40}
+  gpu:
+    label: GPU profile (Jetson class stand-in, FP32 only, needs onnxruntime-gpu)
+    provider: cuda
+    threads: 0
+    budget: {relative_to_baseline: 0.60}
+    optional: true

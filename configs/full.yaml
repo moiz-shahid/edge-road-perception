@@ -1,0 +1,11 @@
+# Report-quality experiment: all 70k training and 10k validation images, a stronger teacher,
+# the size-blind ablation (fgkd) and a finer resolution sweep. Expect a day or more on one GPU.
+name: full
+data: {source: bdd100k, n_train: null, n_val: null, n_calib: 500}
+models: {student: yolo11n.pt, teacher: yolo11m.pt}
+train: {imgsz: 640, epochs: 50, teacher_epochs: 50, batch: 32, workers: 8}
+kd: {variants: [kd, fgkd, sokd]}
+qat: {enabled: true, epochs: 5}
+export: {main_imgsz: 640, sweep_imgsz: [320, 416, 512], sweep_variants: [teacher, base, kd, sokd]}
+eval: {images: null, bootstrap: 300}
+bench: {runs: 200}

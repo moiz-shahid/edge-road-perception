@@ -1,0 +1,10 @@
+# Measurement-only device (Raspberry Pi, Jetson CPU path, a second laptop): no PyTorch needed.
+# Use a virtual environment:  python3 -m venv ~/soac-env && source ~/soac-env/bin/activate
+onnxruntime>=1.18.0
+numpy
+opencv-python>=4.7.0          # the demo window needs the non-headless build; headless is enough for bench/report
+pyyaml
+psutil
+pillow
+matplotlib
+pytest
