@@ -1,0 +1,72 @@
+TRAINING ON A FRIEND'S PC WITH AN NVIDIA CARD (Windows)
+========================================================
+
+Status: these two scripts were written for an RTX 5060 Ti but have not been run on a GPU yet.
+If a step stops with an error, the message on screen (and last_error.txt) says what went wrong.
+
+What the friend's PC needs
+--------------------------
+  - Windows with the NVIDIA driver (a gaming PC already has it)
+  - Python 3.12            (one installer, step 1)
+  - Internet               (PyTorch: several GB; BDD100K: several GB)
+  - About 25 GB free disk space
+Nothing else. No CUDA toolkit, no Visual Studio, no Anaconda.
+
+
+STEP 1 - Install Python (5 minutes)
+  Download Python 3.12 (Windows installer, 64-bit) from https://www.python.org/downloads/
+  In the installer, tick "Add python.exe to PATH", then Install Now.
+
+STEP 2 - Set up the project (20-40 minutes, mostly downloading)
+  Copy edge-road-perception.zip to the PC, unzip it, open the folder.
+  Double-click  setup_gpu.bat
+  It must print a line starting with "GPU OK:" naming the card, and end with "Setup finished".
+
+STEP 3 - Get BDD100K
+  The official site (bdd-data.berkeley.edu) answers "403 Forbidden" (checked December 2026), and
+  its ETH mirror is offline too. Use the Kaggle copy instead:
+      https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k
+      (free Kaggle account, then the Download button; one zip of several GB)
+  Unzip it into one folder, for example D:\bdd100k. Do not rearrange anything inside.
+  Somewhere inside that folder there must be:
+      ...\images\100k\train\*.jpg                    (about 70,000 images)
+      ...\images\100k\val\*.jpg                      (10,000 images)
+      ...\bdd100k_labels_images_train.json           (2018 detection labels)
+      ...\bdd100k_labels_images_val.json
+  The program searches the folder for these, so the exact nesting does not matter.
+  If you get the data from somewhere else: the official "Detection 2020 Labels"
+  (labels\det_20\det_train.json, det_val.json) work as well. Copies that were already converted
+  to YOLO .txt labels do NOT work, because they have lost the day/night information.
+
+STEP 4 - Train (a few hours; the PC can be left alone)
+  Double-click  train_quick_gpu.bat  and paste the folder from step 3 (D:\bdd100k).
+  It trains 6 models, exports them, measures accuracy, and packs the results.
+  If it is interrupted, double-click it again; finished parts are skipped.
+  If it stops with "CUDA out of memory": open train_quick_gpu.bat in Notepad and follow the
+  two-line note near the top (batch size 8), then run it again.
+  Do not game on the PC while it trains; it slows training and can cause out-of-memory errors.
+
+STEP 5 - Take the results home
+  Copy ONE file to a USB stick or Google Drive:
+      edge-road-perception\work\quick_pi.zip
+  It contains the exported models (.onnx), 300 validation images with their ground truth,
+  and the accuracy results. The dataset and the .venv folder stay behind.
+  Optional, for the report appendix:  work\quick\report\  (the report as measured on the friend's PC)
+  Optional, if you may want to re-export later:  work\quick\runs\*\weights\best.pt
+
+
+BACK ON YOUR LAPTOP (no GPU needed)
+-----------------------------------
+  Unzip quick_pi.zip into  Desktop\edge-road-perception\work\   so that you get  work\quick_pi\pi.yaml
+  Open PowerShell in Desktop\edge-road-perception and run:
+
+      .venv\Scripts\python.exe run.py bench    --preset work\quick_pi\pi.yaml
+      .venv\Scripts\python.exe run.py codesign --preset work\quick_pi\pi.yaml
+      .venv\Scripts\python.exe run.py report   --preset work\quick_pi\pi.yaml
+      .venv\Scripts\python.exe run.py demo     --preset work\quick_pi\pi.yaml
+      .venv\Scripts\python.exe run.py demo     --preset work\quick_pi\pi.yaml --source road.mp4
+
+  The report is then  work\quick_pi\report\index.html
+  In this bundle the device profile is called "pi"; on the laptop it simply means "this computer".
+  Accuracy numbers come from the friend's PC run (1000 validation images); speed numbers come
+  from your laptop.
