@@ -1,0 +1,17 @@
+{
+ "names": [
+  "car",
+  "pedestrian",
+  "traffic sign",
+  "traffic light"
+ ],
+ "imgsz": [
+  384,
+  640
+ ],
+ "precision": "fp32",
+ "int8_recipe": null,
+ "quant_nodes": 0,
+ "ultralytics": "8.4.255",
+ "variant": "base"
+}

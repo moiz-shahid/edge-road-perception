@@ -1,0 +1,119 @@
+{
+ "seed": 0,
+ "device": 0,
+ "classes": [
+  "car",
+  "pedestrian",
+  "traffic sign",
+  "traffic light"
+ ],
+ "data": {
+  "source": "bdd100k",
+  "bdd_root": "D:\\cvProj_h\\archive",
+  "n_train": 10000,
+  "n_val": 2000,
+  "n_calib": 300
+ },
+ "models": {
+  "student": "yolo11n.pt",
+  "teacher": "yolo11s.pt"
+ },
+ "train": {
+  "imgsz": 640,
+  "epochs": 20,
+  "teacher_epochs": 20,
+  "batch": 16,
+  "workers": 4,
+  "optimizer": "AdamW",
+  "lr0": 0.001,
+  "cos_lr": true,
+  "patience": 1000,
+  "extra": {}
+ },
+ "kd": {
+  "variants": [
+   "kd",
+   "sokd"
+  ],
+  "weight": 2.0,
+  "alpha": 8.0,
+  "tau_lo": 16,
+  "tau_hi": 64,
+  "dilate": 1
+ },
+ "qat": {
+  "enabled": true,
+  "from": [
+   "base",
+   "sokd"
+  ],
+  "epochs": 3,
+  "lr0": 2e-05,
+  "kd_for": [
+   "sokd"
+  ]
+ },
+ "export": {
+  "rect": true,
+  "main_imgsz": 640,
+  "sweep_imgsz": [
+   320,
+   480
+  ],
+  "sweep_variants": [
+   "teacher",
+   "base",
+   "sokd"
+  ],
+  "precisions": [
+   "fp32",
+   "int8"
+  ],
+  "int8_recipe": "u8s8_full_qop"
+ },
+ "eval": {
+  "images": 1000,
+  "conf": 0.001,
+  "iou": 0.7,
+  "threads": 0,
+  "bootstrap": 200
+ },
+ "bench": {
+  "warmup": 20,
+  "runs": 100,
+  "images": 8
+ },
+ "codesign": {
+  "objective": "AP_small",
+  "latency_stat": "p95"
+ },
+ "profiles": {
+  "cpu4": {
+   "label": "Quad-core CPU profile (Raspberry Pi 5 class stand-in)",
+   "provider": "cpu",
+   "threads": 4,
+   "budget": {
+    "relative_to_baseline": 0.6
+   }
+  },
+  "cpu1": {
+   "label": "Single-core CPU profile (low-power board stand-in)",
+   "provider": "cpu",
+   "threads": 1,
+   "budget": {
+    "relative_to_baseline": 0.4
+   }
+  },
+  "gpu": {
+   "label": "GPU profile (Jetson class stand-in, FP32 only, needs onnxruntime-gpu)",
+   "provider": "cuda",
+   "threads": 0,
+   "budget": {
+    "relative_to_baseline": 0.6
+   },
+   "optional": true
+  }
+ },
+ "name": "quick",
+ "work_dir": "D:\\cvProj_h\\edge-road-perception\\work\\quick"
+}

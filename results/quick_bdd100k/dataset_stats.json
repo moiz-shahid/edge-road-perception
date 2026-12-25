@@ -1,0 +1,66 @@
+{
+ "train": {
+  "images": 10000,
+  "objects": {
+   "car": {
+    "small": 45032,
+    "medium": 38730,
+    "large": 19440
+   },
+   "pedestrian": {
+    "small": 6464,
+    "medium": 6112,
+    "large": 837
+   },
+   "traffic sign": {
+    "small": 25654,
+    "medium": 8183,
+    "large": 616
+   },
+   "traffic light": {
+    "small": 23215,
+    "medium": 3099,
+    "large": 18
+   }
+  },
+  "timeofday": {
+   "night": 3914,
+   "daytime": 5305,
+   "dawn/dusk": 766,
+   "undefined": 15
+  }
+ },
+ "val": {
+  "images": 2000,
+  "objects": {
+   "car": {
+    "small": 9027,
+    "medium": 7683,
+    "large": 4056
+   },
+   "pedestrian": {
+    "small": 1234,
+    "medium": 1159,
+    "large": 158
+   },
+   "traffic sign": {
+    "small": 5199,
+    "medium": 1669,
+    "large": 124
+   },
+   "traffic light": {
+    "small": 4744,
+    "medium": 650,
+    "large": 5
+   }
+  },
+  "timeofday": {
+   "dawn/dusk": 162,
+   "daytime": 1036,
+   "night": 799,
+   "undefined": 3
+  }
+ },
+ "calib_images": 300,
+ "source": "D:\\cvProj_h\\archive"
+}

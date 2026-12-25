@@ -1,0 +1,45 @@
+{
+ "base_fp32_640": {
+  "path": "base_fp32_640.onnx",
+  "variant": "base",
+  "precision": "fp32",
+  "imgsz": 640,
+  "hw": [
+   384,
+   640
+  ]
+ },
+ "base_int8_640": {
+  "path": "base_int8_640.onnx",
+  "variant": "base",
+  "precision": "int8",
+  "imgsz": 640,
+  "hw": [
+   384,
+   640
+  ],
+  "int8_recipe": "u8s8_full_qop"
+ },
+ "sokd_int8_640": {
+  "path": "sokd_int8_640.onnx",
+  "variant": "sokd",
+  "precision": "int8",
+  "imgsz": 640,
+  "hw": [
+   384,
+   640
+  ],
+  "int8_recipe": "u8s8_full_qop"
+ },
+ "sokd_int8_320": {
+  "path": "sokd_int8_320.onnx",
+  "variant": "sokd",
+  "precision": "int8",
+  "imgsz": 320,
+  "hw": [
+   192,
+   320
+  ],
+  "int8_recipe": "u8s8_full_qop"
+ }
+}
